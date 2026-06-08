@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Application Raw Data</p>
+  <h1>{{ detail.application_name }}</h1>
+  <p class="lede">
+    {% if detail.month_key %}
+    Filtered to {{ detail.month_key }}.
+    {% endif %}
+    Total spend: <strong>${{ detail.total_amount }}</strong>
+  </p>
+</section>
+
+{% if updated %}
+<div class="flash flash-success">
+  Saved environment split: <strong>{{ updated }}</strong>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="flash flash-error">
+  {{ error }}
+</div>
+{% endif %}
+
+<section class="detail-section">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Usage Record ID</th>
+          <th>Date</th>
+          <th>Plan Number</th>
+          <th>Subscription ID</th>
+          <th>SKU / Product</th>
+          <th>Data Center</th>
+          <th>Service</th>
+          <th>Dev/Test/Staging/Prod Split</th>
+          <th>Usage Quantity</th>
+          <th>Computed Amount</th>
+          <th>Dev $</th>
+          <th>Test $</th>
+          <th>Staging $</th>
+          <th>Prod $</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in detail.records %}
+        <tr>
+          <td>{{ record.usage_record_id }}</td>
+          <td>{{ record.metered_service_date }}</td>
+          <td>{{ record.subscription_plan_number }}</td>
+          <td>{{ record.subscription_id }}</td>
+          <td class="wide">{{ record.sku_product }}</td>
+          <td>{{ record.data_center }}</td>
+          <td>{{ record.service_summary }}</td>
+          <td>
+            <form
+              method="post"
+              action="/applications/{{ detail.application_name }}/environment-split"
+              class="inline-edit-form"
+            >
+              <input type="hidden" name="sku" value="{{ record.mapping_sku }}" />
+              <input type="hidden" name="subscription_id" value="{{ record.mapping_subscription_id }}" />
+              <input
+                type="hidden"
+                name="subscription_plan_number"
+                value="{{ record.mapping_subscription_plan_number }}"
+              />
+              <input type="hidden" name="datacenter" value="{{ record.mapping_datacenter }}" />
+              {% if detail.month_key %}
+              <input type="hidden" name="month" value="{{ detail.month_key }}" />
+              {% endif %}
+              <input
+                type="text"
+                name="environment_split"
+                value="{{ record.environment_split }}"
+                class="split-input"
+                aria-label="Dev/Test/Staging/Prod Split"
+              />
+              <button type="submit" class="save-button">Save</button>
+            </form>
+          </td>
+          <td>{{ record.usage_quantity }}</td>
+          <td>${{ record.computed_amount }}</td>
+          <td>${{ record.dev_dollar_value }}</td>
+          <td>${{ record.test_dollar_value }}</td>
+          <td>${{ record.staging_dollar_value }}</td>
+          <td>${{ record.prod_dollar_value }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

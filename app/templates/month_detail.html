@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Month Breakdown</p>
+  <h1>{{ detail.month_label }}</h1>
+  <p class="lede">Total spend: <strong>${{ detail.month_total }}</strong></p>
+</section>
+
+{% for app in detail.applications %}
+<section class="detail-section">
+  <div class="section-header">
+    <div>
+      <a class="section-link" href="/applications/{{ app.application_name }}?month={{ detail.month_key }}">
+        {{ app.application_name }}
+      </a>
+      <p class="section-subtitle">Application total: ${{ app.total_amount }}</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Region</th>
+          <th>SKU</th>
+          <th>Subscription ID</th>
+          <th>Service</th>
+          <th>Dev</th>
+          <th>Dev $</th>
+          <th>Dev Unit</th>
+          <th>Test</th>
+          <th>Test $</th>
+          <th>Test Unit</th>
+          <th>Staging</th>
+          <th>Staging $</th>
+          <th>Staging Unit</th>
+          <th>Prod</th>
+          <th>Prod $</th>
+          <th>Prod Unit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in app.records %}
+        <tr>
+          <td>{{ record.region }}</td>
+          <td class="wide">{{ record.sku }}</td>
+          <td>{{ record.subscription_id }}</td>
+          <td>{{ record.service }}</td>
+          <td>{{ record.percent_dev }}%</td>
+          <td>${{ record.dev_dollar_value }}</td>
+          <td>{{ record.dev_unit_value }}</td>
+          <td>{{ record.percent_test }}%</td>
+          <td>${{ record.test_dollar_value }}</td>
+          <td>{{ record.test_unit_value }}</td>
+          <td>{{ record.percent_staging }}%</td>
+          <td>${{ record.staging_dollar_value }}</td>
+          <td>{{ record.staging_unit_value }}</td>
+          <td>{{ record.percent_prod }}%</td>
+          <td>${{ record.prod_dollar_value }}</td>
+          <td>{{ record.prod_unit_value }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

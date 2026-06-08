@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Monthly Summary</p>
+  <h1>Application spend by month</h1>
+  <p class="lede">
+    Click a month to see application, service, region, and environment breakdowns.
+  </p>
+</section>
+
+<section class="month-grid">
+  {% for month in months %}
+  <article class="month-card">
+    <a class="month-link" href="/months/{{ month.month_key }}">{{ month.month_label }}</a>
+    <div class="month-lines">
+      {% for app in month.app_totals %}
+      <div class="summary-row">
+        <span>{{ app.application_name }}</span>
+        <strong>${{ app.amount }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="total-row">
+      <span>Total month</span>
+      <strong>${{ month.total_month_amount }}</strong>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
